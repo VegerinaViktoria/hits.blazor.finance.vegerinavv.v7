@@ -1,6 +1,8 @@
 using FinanceServerApp.Components;
 using FinanceServerApp.Components.Account;
 using FinanceServerApp.Data;
+using FinanceServerApp.Data.Interfaces;
+using FinanceServerApp.Data.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +42,7 @@ namespace FinanceServerApp
                 .AddDefaultTokenProviders();
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+            builder.Services.AddScoped<ITransactionService, MSSQLTransactionService>();
 
             var app = builder.Build();
 

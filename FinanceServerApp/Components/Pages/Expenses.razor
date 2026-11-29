@@ -1,0 +1,47 @@
+﻿@page "/expenses"
+@using FinanceServerApp.Data
+@using FinanceServerApp.Data.Interfaces
+@inject ITransactionService TransactionService
+
+
+<PageTitle>Расходы</PageTitle>
+
+<h1>Мои расходы</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>№</th>
+            <th>Название</th>
+            <th>Сумма</th>
+            <th>Дата</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var transaction in transactions)
+        {
+            <tr>
+                <td>@transaction.Id</td>
+                <td>@transaction.Title</td>
+                <td>@transaction.Amount</td>
+                <td>@transaction.Date?.ToString("dd.MM.yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!transactions.Any())
+{
+    <p>Пока расходов нет.</p>
+}
+
+@code {
+    private List<TransactionItem> transactions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var allTransactions = await TransactionService.GetAllAsync();
+
+        transactions = allTransactions.Where(x => x.Type == "Расход").ToList();
+    }
+}
