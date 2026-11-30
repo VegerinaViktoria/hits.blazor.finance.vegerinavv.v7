@@ -1,0 +1,43 @@
+﻿using Microsoft.EntityFrameworkCore;
+using FinanceServerApp.Data.Interfaces;
+
+namespace FinanceServerApp.Data.Services
+{
+    public class MSSQLCategoryService(ApplicationDbContext context) : ICategoryService
+    {
+        public async Task<IEnumerable<CategoryItem>> GetAllAsync()
+        {
+            return await context.Categories.ToListAsync();
+        }
+
+        public async Task SaveAsync(CategoryItem category)
+        {
+            if (category.Id == 0)
+            {
+                await context.Categories.AddAsync(category);
+            }
+            else
+            {
+                context.Categories.Update(category);
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<CategoryItem?> GetCategoryAsync(int id)
+        {
+            return await context.Categories.FirstOrDefaultAsync(x => x.Id == id);
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            var category = await context.Categories.FirstOrDefaultAsync(x => x.Id == id);
+
+            if (category != null)
+            {
+                context.Categories.Remove(category);
+                await context.SaveChangesAsync();
+            }
+        }
+    }
+}

@@ -43,6 +43,7 @@ namespace FinanceServerApp
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
             builder.Services.AddScoped<ITransactionService, MSSQLTransactionService>();
+            builder.Services.AddScoped<ICategoryService, MSSQLCategoryService>();
 
             var app = builder.Build();
 

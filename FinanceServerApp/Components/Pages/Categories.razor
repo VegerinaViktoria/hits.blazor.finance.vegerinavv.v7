@@ -1,0 +1,86 @@
+﻿@page "/categories"
+@rendermode InteractiveServer
+
+@using FinanceServerApp.Data
+@using FinanceServerApp.Data.Interfaces
+
+@inject ICategoryService category
+
+<h2>Мои категории</h2>
+
+<EditForm Model="categoryItem" FormName="CategoryForm" OnValidSubmit="ValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Название категории</label>
+        <InputText @bind-Value="categoryItem.Name" Class="form-control" />
+        <ValidationMessage For="() => categoryItem.Name" />
+    </div>
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Тип категории</label>
+        <InputSelect @bind-Value="categoryItem.Type" Class="form-control">
+            <option value="">Выберите тип</option>
+            <option value="Доход">Доход</option>
+            <option value="Расход">Расход</option>
+        </InputSelect>
+        <ValidationMessage For="() => categoryItem.Type" />
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-primary m-2" type="submit">
+            Добавить категорию
+        </button>
+    </div>
+</EditForm>
+
+<h3 class="mt-4">Список категорий</h3>
+
+@if (categories == null)
+{
+    <p>Загрузка...</p>
+}
+else if (!categories.Any())
+{
+    <p>Категорий пока нет.</p>
+}
+else
+{
+    @foreach (var item in categories)
+    {
+        <div class="card m-2">
+            <div class="card-body d-flex justify-content-between">
+                <span>@item.Name (@item.Type)</span>
+                <button class="btn btn-danger"
+                        @onclick="async () => await DeleteCategory(item.Id)">
+                    Удалить
+                </button>
+            </div>
+        </div>
+    }
+}
+
+
+@code {
+    private List<CategoryItem>? categories;
+    private CategoryItem categoryItem = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = (await category.GetAllAsync()).ToList();
+    }
+
+    async Task ValidSubmit()
+    {
+        await category.SaveAsync(categoryItem);
+        categoryItem = new();
+        categories = (await category.GetAllAsync()).ToList();
+    }
+
+    async Task DeleteCategory(int id)
+    {
+        await category.DeleteAsync(id);
+        categories = (await category.GetAllAsync()).ToList();
+    }
+}

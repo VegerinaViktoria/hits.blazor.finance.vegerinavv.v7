@@ -1,0 +1,86 @@
+﻿@page "/transaction-form"
+@rendermode InteractiveServer
+
+@using FinanceServerApp.Data
+@using FinanceServerApp.Data.Interfaces
+@inject ITransactionService transaction
+@inject ICategoryService category
+@inject NavigationManager navigate
+
+<EditForm Model="transactionItem" FormName="TransactionForm" OnValidSubmit="ValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <h2>Добавить операцию</h2>
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Тип операции</label>
+        <InputSelect @bind-Value="transactionItem.Type" @bind-Value:after="TypeChanged" Class="form-control">
+            <option value="">Выберите тип</option>
+            <option value="Доход">Доход</option>
+            <option value="Расход">Расход</option>
+        </InputSelect>
+        <ValidationMessage For="() => transactionItem.Type" />
+    </div>
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Название операции</label>
+        <InputText @bind-Value="transactionItem.Title" Class="form-control" />
+        <ValidationMessage For="() => transactionItem.Title" />
+    </div>
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Категория</label>
+        <InputSelect @bind-Value="transactionItem.CategoryId" Class="form-control">
+            <option value="0">Выберите категорию</option>
+            @foreach (var item in categories.Where(x => x.Type == transactionItem.Type))
+            {
+                <option value="@item.Id">@item.Name</option>
+            }
+        </InputSelect>
+    </div>
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Сумма</label>
+        <InputNumber @bind-Value="transactionItem.Amount" Class="form-control" />
+    </div>
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Дата операции</label>
+        <InputDate @bind-Value="transactionItem.Date" Class="form-control" />
+    </div>
+
+    <div class="form-group d-flex justify-content-between m-2">
+        <label class="col-form-label col-3">Описание</label>
+        <InputTextArea @bind-Value="transactionItem.Description" Class="form-control" />
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-primary m-2" type="submit">
+            Сохранить
+        </button>
+        <a class="btn btn-primary m-2" href="/">
+            Отмена
+        </a>
+    </div>
+</EditForm>
+
+@code {
+    private TransactionItem transactionItem = new();
+    private List<CategoryItem> categories = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = (await category.GetAllAsync()).ToList();
+    }
+
+    async Task ValidSubmit()
+    {
+        await transaction.SaveAsync(transactionItem);
+        navigate.NavigateTo("/");
+    }
+    void TypeChanged()
+    {
+        transactionItem.CategoryId = 0;
+    }
+}
