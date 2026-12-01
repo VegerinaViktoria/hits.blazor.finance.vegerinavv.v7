@@ -3,13 +3,29 @@ html, body {
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: rgb(169,112,120);
+}
+
+a:hover, .btn-link:hover {
+    color: rgb(145,91,100);
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: rgb(169,112,120);
+    border-color: rgb(169,112,120);
+}
+
+.btn-primary:hover {
+     background-color: rgb(145, 91, 100);
+     border-color: rgb(145, 91, 100);
+}
+
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: rgb(145, 91, 100) !important;
+    border-color: rgb(145, 91, 100) !important;
+    box-shadow: 0 0 0 0.2rem rgba(169, 112, 120, 0.3);
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {

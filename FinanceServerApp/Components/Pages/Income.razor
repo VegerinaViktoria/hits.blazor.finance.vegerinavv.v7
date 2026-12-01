@@ -1,8 +1,9 @@
 ﻿@page "/"
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
+@using Microsoft.AspNetCore.Authorization
 @inject ITransactionService TransactionService
-
+@attribute [Authorize]
 
 <PageTitle>Доходы</PageTitle>
 
