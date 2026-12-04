@@ -105,6 +105,14 @@
     async Task ValidSubmit()
     {
         await transaction.SaveAsync(transactionItem!);
-        navigate.NavigateTo("/");
+
+        if (transactionItem!.Type == "Доход")
+        {
+            navigate.NavigateTo("/");
+        }
+        else
+        {
+            navigate.NavigateTo("/expenses");
+        }
     }
 }

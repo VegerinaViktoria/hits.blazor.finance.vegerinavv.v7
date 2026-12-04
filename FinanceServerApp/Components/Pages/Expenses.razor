@@ -31,6 +31,14 @@
                     </p>
                 </div>
 
+                @if (!string.IsNullOrWhiteSpace(transaction.Description))
+                {
+                    <p>
+                        <span>Описание:</span>
+                        @transaction.Description
+                    </p>
+                }
+
                 <div class="card-footer">
                     <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>
                 </div>

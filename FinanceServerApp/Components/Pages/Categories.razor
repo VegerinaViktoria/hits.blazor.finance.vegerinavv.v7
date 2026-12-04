@@ -11,6 +11,8 @@
 
 <h2>Мои категории</h2>
 
+<h4 class="mt-4">Добавить категорию</h4>
+
 <EditForm Model="categoryItem" FormName="CategoryForm" OnValidSubmit="ValidSubmit">
     <DataAnnotationsValidator />
     <ValidationSummary />
@@ -31,39 +33,90 @@
         <ValidationMessage For="() => categoryItem.Type" />
     </div>
 
-    <div class="btn-group">
+    <div>
         <button class="btn btn-primary m-2" type="submit">
-            Добавить категорию
+            @(categoryItem.Id == 0 ? "Добавить категорию" : "Сохранить изменения")
         </button>
+
+        @if (categoryItem.Id != 0)
+        {
+            <button class="btn btn-secondary m-2" type="button"
+                    @onclick="CancelEdit">
+                Отмена
+            </button>
+        }
     </div>
 </EditForm>
 
-<h3 class="mt-4">Список категорий</h3>
+<h3 class="mt-4">Категории доходов</h3>
 
-@if (categories == null)
+@if (categories != null)
 {
-    <p>Загрузка...</p>
-}
-else if (!categories.Any())
-{
-    <p>Категорий пока нет.</p>
-}
-else
-{
-    @foreach (var item in categories)
+    var incomeCategories = categories.Where(x => x.Type == "Доход").ToList();
+
+    @if (!incomeCategories.Any())
     {
-        <div class="card m-2">
-            <div class="card-body d-flex justify-content-between">
-                <span>@item.Name (@item.Type)</span>
-                <button class="btn btn-danger"
-                        @onclick="async () => await DeleteCategory(item.Id)">
-                    Удалить
-                </button>
+        <p>Категорий доходов пока нет.</p>
+    }
+    else
+    {
+        @foreach (var item in incomeCategories)
+        {
+            <div class="card m-2">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <span>@item.Name</span>
+
+                    <div>
+                        <button class="btn btn-primary m-1"
+                                @onclick="() => EditCategory(item)">
+                            Изменить
+                        </button>
+
+                        <button class="btn btn-danger m-1"
+                                @onclick="async () => await DeleteCategory(item.Id)">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
             </div>
-        </div>
+        }
     }
 }
 
+<h3 class="mt-4">Категории расходов</h3>
+
+@if (categories != null)
+{
+    var expenseCategories = categories.Where(x => x.Type == "Расход").ToList();
+
+    @if (!expenseCategories.Any())
+    {
+        <p>Категорий расходов пока нет.</p>
+    }
+    else
+    {
+        @foreach (var item in expenseCategories)
+        {
+            <div class="card m-2">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <span>@item.Name</span>
+
+                    <div>
+                        <button class="btn btn-primary m-1"
+                                @onclick="() => EditCategory(item)">
+                            Изменить
+                        </button>
+
+                        <button class="btn btn-danger m-1"
+                                @onclick="async () => await DeleteCategory(item.Id)">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}
 
 @code {
     private List<CategoryItem>? categories;
@@ -81,9 +134,30 @@ else
         categories = (await category.GetAllAsync()).ToList();
     }
 
+    void EditCategory(CategoryItem item)
+    {
+        categoryItem = new CategoryItem
+        {
+            Id = item.Id,
+            Name = item.Name,
+            Type = item.Type
+        };
+    }
+
+    void CancelEdit()
+    {
+        categoryItem = new();
+    }
+
     async Task DeleteCategory(int id)
     {
         await category.DeleteAsync(id);
+
+        if (categoryItem.Id == id)
+        {
+            categoryItem = new();
+        }
+
         categories = (await category.GetAllAsync()).ToList();
     }
 }
