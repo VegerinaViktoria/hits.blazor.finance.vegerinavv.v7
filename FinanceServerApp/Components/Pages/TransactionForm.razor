@@ -1,88 +1,110 @@
 ﻿@page "/transaction-form"
+@page "/transaction-form/{Id:int}"
 @rendermode InteractiveServer
 
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
 @using Microsoft.AspNetCore.Authorization
+
 @inject ITransactionService transaction
 @inject ICategoryService category
 @inject NavigationManager navigate
+
 @attribute [Authorize]
 
-<EditForm Model="transactionItem" FormName="TransactionForm" OnValidSubmit="ValidSubmit">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+@if (transactionItem != null)
+{
+    <EditForm Model="transactionItem" FormName="TransactionForm" OnValidSubmit="ValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
 
-    <h2>Добавить операцию</h2>
+        <h2>@(Id == 0 ? "Новая операция" : "Изменение операции")</h2>
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Тип операции</label>
-        <InputSelect @bind-Value="transactionItem.Type" @bind-Value:after="TypeChanged" Class="form-control">
-            <option value="">Выберите тип</option>
-            <option value="Доход">Доход</option>
-            <option value="Расход">Расход</option>
-        </InputSelect>
-        <ValidationMessage For="() => transactionItem.Type" />
-    </div>
+        <InputNumber @bind-Value="transactionItem.Id" hidden />
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Название операции</label>
-        <InputText @bind-Value="transactionItem.Title" Class="form-control" />
-        <ValidationMessage For="() => transactionItem.Title" />
-    </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Тип операции</label>
+            <InputSelect @bind-Value="transactionItem.Type"
+                         @bind-Value:after="TypeChanged"
+                         class="form-control">
+                <option value="">Выберите тип</option>
+                <option value="Доход">Доход</option>
+                <option value="Расход">Расход</option>
+            </InputSelect>
+            <ValidationMessage For="() => transactionItem.Type" />
+        </div>
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Категория</label>
-        <InputSelect @bind-Value="transactionItem.CategoryId" Class="form-control">
-            <option value="0">Выберите категорию</option>
-            @foreach (var item in categories.Where(x => x.Type == transactionItem.Type))
-            {
-                <option value="@item.Id">@item.Name</option>
-            }
-        </InputSelect>
-    </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Название</label>
+            <InputText @bind-Value="transactionItem.Title" class="form-control" />
+            <ValidationMessage For="() => transactionItem.Title" />
+        </div>
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Сумма</label>
-        <InputNumber @bind-Value="transactionItem.Amount" step="0.01" Class="form-control amount-input" />
-    </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Категория</label>
+            <InputSelect @bind-Value="transactionItem.CategoryId" class="form-control">
+                <option value="0">Выберите категорию</option>
+                @foreach (var item in categories.Where(x => x.Type == transactionItem.Type))
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+        </div>
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Дата операции</label>
-        <InputDate @bind-Value="transactionItem.Date" Class="form-control" />
-    </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Сумма</label>
+            <InputNumber @bind-Value="transactionItem.Amount"
+                         step="0.01"
+                         class="form-control amount-input" />
+            <ValidationMessage For="() => transactionItem.Amount" />
+        </div>
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Описание</label>
-        <InputTextArea @bind-Value="transactionItem.Description" Class="form-control" />
-    </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Дата операции</label>
+            <InputDate @bind-Value="transactionItem.Date" class="form-control" />
+        </div>
 
-    <div class="btn-group">
-        <button class="btn btn-primary m-2" type="submit">
-            Сохранить
-        </button>
-        <a class="btn btn-primary m-2" href="/">
-            Отмена
-        </a>
-    </div>
-</EditForm>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Описание</label>
+            <InputTextArea @bind-Value="transactionItem.Description" class="form-control" />
+        </div>
+
+        <div>
+            <button class="btn btn-primary m-2" type="submit">Сохранить</button>
+            <a class="btn btn-primary m-2" href="/">Отмена</a>
+        </div>
+    </EditForm>
+}
 
 @code {
-    private TransactionItem transactionItem = new();
+    [Parameter]
+    public int Id { get; set; }
+
+    private TransactionItem? transactionItem;
     private List<CategoryItem> categories = new();
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
         categories = (await category.GetAllAsync()).ToList();
+
+        if (Id == 0)
+        {
+            transactionItem = new TransactionItem();
+        }
+        else
+        {
+            transactionItem = await transaction.GetTransactionAsync(Id);
+        }
+    }
+
+    void TypeChanged()
+    {
+        transactionItem!.CategoryId = 0;
     }
 
     async Task ValidSubmit()
     {
-        await transaction.SaveAsync(transactionItem);
+        await transaction.SaveAsync(transactionItem!);
         navigate.NavigateTo("/");
-    }
-    void TypeChanged()
-    {
-        transactionItem.CategoryId = 0;
     }
 }

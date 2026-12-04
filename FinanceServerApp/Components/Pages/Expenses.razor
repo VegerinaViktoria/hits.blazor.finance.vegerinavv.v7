@@ -3,46 +3,57 @@
 @using FinanceServerApp.Data.Interfaces
 @using Microsoft.AspNetCore.Authorization
 @inject ITransactionService TransactionService
+@inject ICategoryService CategoryService
 @attribute [Authorize]
 
 <PageTitle>Расходы</PageTitle>
 
 <h1>Мои расходы</h1>
 
-<table>
-    <thead>
-        <tr>
-            <th>№</th>
-            <th>Название</th>
-            <th>Сумма</th>
-            <th>Дата</th>
-        </tr>
-    </thead>
-    <tbody>
+<div class="container">
+    <div class="card-group">
         @foreach (var transaction in transactions)
         {
-            <tr>
-                <td>@transaction.Id</td>
-                <td>@transaction.Title</td>
-                <td>@transaction.Amount</td>
-                <td>@transaction.Date?.ToString("dd.MM.yyyy")</td>
-            </tr>
-        }
-    </tbody>
-</table>
+            <div class="card">
+                <div class="card-header">
+                    @transaction.Title
+                </div>
 
-@if (!transactions.Any())
-{
-    <p>Пока расходов нет.</p>
-}
+                <div class="card-body">
+                    <p>@transaction.Amount</p>
+                    <p>
+                        <span>Дата:</span>
+                        @transaction.Date?.ToString("dd.MM.yyyy")
+                    </p>
+                    <p>
+                        <span>Категория:</span>
+                        @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
+                    </p>
+                </div>
+
+                <div class="card-footer">
+                    <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!transactions.Any())
+    {
+        <p>Пока расходов нет.</p>
+    }
+</div>
+
 
 @code {
     private List<TransactionItem> transactions = new();
+    private List<CategoryItem> categories = new();
 
     protected override async Task OnInitializedAsync()
     {
         var allTransactions = await TransactionService.GetAllAsync();
 
         transactions = allTransactions.Where(x => x.Type == "Расход").ToList();
+        categories = (await CategoryService.GetAllAsync()).ToList();
     }
 }

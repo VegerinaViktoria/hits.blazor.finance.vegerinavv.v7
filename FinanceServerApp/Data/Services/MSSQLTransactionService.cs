@@ -6,7 +6,7 @@ namespace FinanceServerApp.Data.Services
     {
         public async Task<IEnumerable<TransactionItem>> GetAllAsync()
         {
-            return await context.Transactions.ToListAsync();
+            return await context.Transactions.ToArrayAsync();
         }
 
         public async Task SaveAsync(TransactionItem transaction)

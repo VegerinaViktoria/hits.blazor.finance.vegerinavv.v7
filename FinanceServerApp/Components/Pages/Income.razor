@@ -1,46 +1,76 @@
 ﻿@page "/"
+@rendermode InteractiveServer
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
 @using Microsoft.AspNetCore.Authorization
 @inject ITransactionService TransactionService
+@inject ICategoryService CategoryService
 @attribute [Authorize]
 
 <PageTitle>Доходы</PageTitle>
 
 <h1>Мои доходы</h1>
 
-<table>
-    <thead>
-        <tr>
-            <th>№</th>
-            <th>Название</th>
-            <th>Сумма</th>
-            <th>Дата</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var transaction in transactions)
-        {
-            <tr>
-                <td>@transaction.Id</td>
-                <td>@transaction.Title</td>
-                <td>@transaction.Amount</td>
-                <td>@transaction.Date?.ToString("dd.MM.yyyy")</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="container">
+    @if (transactions == null)
+    {
+        <p>Loading ...</p>
+    }
+    else
+    {
 
-@if (!transactions.Any())
-{
-    <p>Пока доходов нет.</p>
-}
+        <div class="card-group income-cards">
+            @foreach (var transaction in transactions)
+            {
+                <div class="card income-card">
+                    <div class="card-header income-card-header">
+                        <span>@transaction.Title</span>
+                    </div>
+
+                    <div class="card-body income-card-body">
+                        <p class="income-amount">@transaction.Amount</p>
+                        <p>
+                            <span class="income-info-title">Дата:</span>
+                            @transaction.Date?.ToString("dd.MM.yyyy")
+                        </p>
+                        <p>
+                            <span class="income-info-title">Категория:</span>
+                            @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
+                        </p>
+                    </div>
+
+                    <div class="card-footer">
+                        <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>
+                        <button class="btn btn-primary" @onclick="async () => await DeleteTransaction(transaction.Id)">Удалить</button>
+                    </div>
+                </div>
+            }
+        </div>
+
+
+        @if (!transactions.Any())
+        {
+            <p>Пока доходов нет.</p>
+        }
+    }
+</div>
 
 @code {
     private List<TransactionItem> transactions = new();
+    private List<CategoryItem> categories = new();
 
     protected override async Task OnInitializedAsync()
     {
+        var allTransactions = await TransactionService.GetAllAsync();
+
+        transactions = allTransactions.Where(x => x.Type == "Доход").ToList();
+        categories = (await CategoryService.GetAllAsync()).ToList();
+    }
+
+    async Task DeleteTransaction(int id)
+    {
+        await TransactionService.DeleteAsync(id);
+
         var allTransactions = await TransactionService.GetAllAsync();
 
         transactions = allTransactions.Where(x => x.Type == "Доход").ToList();
