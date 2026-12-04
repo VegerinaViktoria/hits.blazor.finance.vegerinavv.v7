@@ -6,19 +6,20 @@ namespace FinanceServerApp.Data
     {
         public int Id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Введите название операции")]
         public string? Title { get; set; }
 
+        [Required(ErrorMessage = "Введите сумму")]
+        [Range(0.01, 999999999, ErrorMessage = "Сумма должна быть больше нуля")]
         public decimal Amount { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Выберите тип операции")]
         public string? Type { get; set; }
 
         public int CategoryId { get; set; }
 
         public DateTime? Date { get; set; }
 
-        [Required]
         public string? Description { get; set; }
     }
 }
