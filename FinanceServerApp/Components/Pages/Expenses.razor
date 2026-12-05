@@ -29,15 +29,15 @@
                         <span>Категория:</span>
                         @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
                     </p>
-                </div>
 
-                @if (!string.IsNullOrWhiteSpace(transaction.Description))
-                {
-                    <p>
-                        <span>Описание:</span>
-                        @transaction.Description
-                    </p>
-                }
+                    @if (!string.IsNullOrWhiteSpace(transaction.Description))
+                    {
+                        <p>
+                            <span>Описание:</span>
+                            @transaction.Description
+                        </p>
+                    }
+                </div>
 
                 <div class="card-footer">
                     <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>

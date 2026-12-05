@@ -1,4 +1,4 @@
-﻿@page "/"
+﻿@page "/income"
 @rendermode InteractiveServer
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
@@ -12,32 +12,24 @@
 <h1>Мои доходы</h1>
 
 <div class="container">
-    @if (transactions == null)
-    {
-        <p>Loading ...</p>
-    }
-    else
-    {
+    <div class="card-group income-cards">
+        @foreach (var transaction in transactions)
+        {
+            <div class="card income-card">
+                <div class="card-header income-card-header">
+                    <span>@transaction.Title</span>
+                </div>
 
-        <div class="card-group income-cards">
-            @foreach (var transaction in transactions)
-            {
-                <div class="card income-card">
-                    <div class="card-header income-card-header">
-                        <span>@transaction.Title</span>
-                    </div>
-
-                    <div class="card-body income-card-body">
-                        <p class="income-amount">@transaction.Amount</p>
-                        <p>
-                            <span class="income-info-title">Дата:</span>
-                            @transaction.Date?.ToString("dd.MM.yyyy")
-                        </p>
-                        <p>
-                            <span class="income-info-title">Категория:</span>
-                            @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
-                        </p>
-                    </div>
+                <div class="card-body income-card-body">
+                    <p class="income-amount">@transaction.Amount</p>
+                    <p>
+                        <span class="income-info-title">Дата:</span>
+                        @transaction.Date?.ToString("dd.MM.yyyy")
+                    </p>
+                    <p>
+                        <span class="income-info-title">Категория:</span>
+                        @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
+                    </p>
 
                     @if (!string.IsNullOrWhiteSpace(transaction.Description))
                     {
@@ -46,20 +38,19 @@
                             @transaction.Description
                         </p>
                     }
-
-                    <div class="card-footer">
-                        <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>
-                        <button class="btn btn-primary" @onclick="async () => await DeleteTransaction(transaction.Id)">Удалить</button>
-                    </div>
                 </div>
-            }
-        </div>
 
-
-        @if (!transactions.Any())
-        {
-            <p>Пока доходов нет.</p>
+                <div class="card-footer">
+                    <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>
+                    <button class="btn btn-primary" @onclick="async () => await DeleteTransaction(transaction.Id)">Удалить</button>
+                </div>
+            </div>
         }
+    </div>
+
+    @if (!transactions.Any())
+    {
+        <p>Пока доходов нет.</p>
     }
 </div>
 

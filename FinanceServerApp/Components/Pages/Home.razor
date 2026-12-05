@@ -1,0 +1,109 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using FinanceServerApp.Data
+@using FinanceServerApp.Data.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@inject ITransactionService TransactionService
+@inject ICategoryService CategoryService
+@attribute [Authorize]
+
+<PageTitle>Главная</PageTitle>
+
+<div class="home-page">
+    <h1>Мой финансовый органайзер</h1>
+    <p class="home-subtitle">Добро пожаловать! Здесь собраны ваши финансы.</p>
+
+    <div class="card-group home-summary">
+        <div class="card home-balance-card">
+            <div class="card-header">
+                Общий баланс
+            </div>
+            <div class="card-body">
+                <p class="balance-amount">@balance.ToString("N2")</p>
+            </div>
+        </div>
+
+        <div class="card home-income-card">
+            <div class="card-header">
+                Общие доходы
+            </div>
+            <div class="card-body">
+                <p class="income-total">@totalIncome.ToString("N2")</p>
+            </div>
+        </div>
+
+        <div class="card home-expense-card">
+            <div class="card-header">
+                Общие расходы
+            </div>
+            <div class="card-body">
+                <p class="expense-total">@totalExpenses.ToString("N2")</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="home-section-title">Последние операции</h2>
+
+    <div class="card-group home-transactions">
+        @foreach (var transaction in lastTransactions)
+        {
+            <a class="card home-transaction-card text-decoration-none"
+               href="transaction-form/@transaction.Id">
+
+                <div class="card-header">
+                    @transaction.Title
+                </div>
+
+                <div class="card-body">
+                    <p class="transaction-amount @(transaction.Type == "Доход" ? "income-total" : "expense-total")">
+                        @(transaction.Type == "Доход" ? "+" : "−")@transaction.Amount.ToString("N2")
+                    </p>
+
+                    <p>
+                        <span class="home-info-title">Тип:</span>
+                        @transaction.Type
+                    </p>
+
+                    <p>
+                        <span class="home-info-title">Дата:</span>
+                        @transaction.Date?.ToString("dd.MM.yyyy")
+                    </p>
+
+                    <p>
+                        <span class="home-info-title">Категория:</span>
+                        @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
+                    </p>
+                </div>
+            </a>
+        }
+    </div>
+
+    @if (!lastTransactions.Any())
+    {
+        <p>Пока операций нет.</p>
+    }
+</div>
+
+@code {
+    private List<TransactionItem> transactions = new();
+    private List<TransactionItem> lastTransactions = new();
+    private List<CategoryItem> categories = new();
+
+    private decimal totalIncome;
+    private decimal totalExpenses;
+    private decimal balance;
+
+    protected override async Task OnInitializedAsync()
+    {
+        transactions = (await TransactionService.GetAllAsync()).ToList();
+        categories = (await CategoryService.GetAllAsync()).ToList();
+
+        totalIncome = transactions.Where(x => x.Type == "Доход").Sum(x => x.Amount);
+
+        totalExpenses = transactions.Where(x => x.Type == "Расход").Sum(x => x.Amount);
+
+        balance = totalIncome - totalExpenses;
+
+        lastTransactions = transactions.OrderByDescending(x => x.Id).Take(5).ToList();
+    }
+}

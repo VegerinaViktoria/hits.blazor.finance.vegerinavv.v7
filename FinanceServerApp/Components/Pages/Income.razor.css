@@ -14,11 +14,6 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-    .card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 20px rgba(120, 70, 85, 0.15);
-    }
-
 .card-header {
     background-color: #f3e2e9;
     color: #573b46;

@@ -1,5 +1,4 @@
 ﻿@page "/categories"
-
 @rendermode InteractiveServer
 
 @using FinanceServerApp.Data
@@ -9,114 +8,118 @@
 @inject ICategoryService category
 @attribute [Authorize]
 
-<h2>Мои категории</h2>
+<PageTitle>Мои категории</PageTitle>
 
-<h4 class="mt-4">Добавить категорию</h4>
+<div class="categories-page">
+    <h1>Мои категории</h1>
+    <p class="categories-subtitle">Управляйте категориями своих доходов и расходов</p>
 
-<EditForm Model="categoryItem" FormName="CategoryForm" OnValidSubmit="ValidSubmit">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+    <div class="category-form-card">
+        <h3>@(categoryItem.Id == 0 ? "Добавить категорию" : "Редактировать категорию")</h3>
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Название категории</label>
-        <InputText @bind-Value="categoryItem.Name" Class="form-control" />
-        <ValidationMessage For="() => categoryItem.Name" />
-    </div>
+        <EditForm Model="categoryItem" FormName="CategoryForm" OnValidSubmit="ValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
 
-    <div class="form-group d-flex justify-content-between m-2">
-        <label class="col-form-label col-3">Тип категории</label>
-        <InputSelect @bind-Value="categoryItem.Type" Class="form-control">
-            <option value="">Выберите тип</option>
-            <option value="Доход">Доход</option>
-            <option value="Расход">Расход</option>
-        </InputSelect>
-        <ValidationMessage For="() => categoryItem.Type" />
-    </div>
-
-    <div>
-        <button class="btn btn-primary m-2" type="submit">
-            @(categoryItem.Id == 0 ? "Добавить категорию" : "Сохранить изменения")
-        </button>
-
-        @if (categoryItem.Id != 0)
-        {
-            <button class="btn btn-secondary m-2" type="button"
-                    @onclick="CancelEdit">
-                Отмена
-            </button>
-        }
-    </div>
-</EditForm>
-
-<h3 class="mt-4">Категории доходов</h3>
-
-@if (categories != null)
-{
-    var incomeCategories = categories.Where(x => x.Type == "Доход").ToList();
-
-    @if (!incomeCategories.Any())
-    {
-        <p>Категорий доходов пока нет.</p>
-    }
-    else
-    {
-        @foreach (var item in incomeCategories)
-        {
-            <div class="card m-2">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <span>@item.Name</span>
-
-                    <div>
-                        <button class="btn btn-primary m-1"
-                                @onclick="() => EditCategory(item)">
-                            Изменить
-                        </button>
-
-                        <button class="btn btn-danger m-1"
-                                @onclick="async () => await DeleteCategory(item.Id)">
-                            Удалить
-                        </button>
-                    </div>
-                </div>
+            <div class="category-form-group">
+                <label>Название категории</label>
+                <InputText @bind-Value="categoryItem.Name" class="form-control" />
+                <ValidationMessage For="() => categoryItem.Name" />
             </div>
-        }
-    }
-}
 
-<h3 class="mt-4">Категории расходов</h3>
-
-@if (categories != null)
-{
-    var expenseCategories = categories.Where(x => x.Type == "Расход").ToList();
-
-    @if (!expenseCategories.Any())
-    {
-        <p>Категорий расходов пока нет.</p>
-    }
-    else
-    {
-        @foreach (var item in expenseCategories)
-        {
-            <div class="card m-2">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <span>@item.Name</span>
-
-                    <div>
-                        <button class="btn btn-primary m-1"
-                                @onclick="() => EditCategory(item)">
-                            Изменить
-                        </button>
-
-                        <button class="btn btn-danger m-1"
-                                @onclick="async () => await DeleteCategory(item.Id)">
-                            Удалить
-                        </button>
-                    </div>
-                </div>
+            <div class="category-form-group">
+                <label>Тип категории</label>
+                <InputSelect @bind-Value="categoryItem.Type" class="form-control">
+                    <option value="">Выберите тип</option>
+                    <option value="Доход">Доход</option>
+                    <option value="Расход">Расход</option>
+                </InputSelect>
+                <ValidationMessage For="() => categoryItem.Type" />
             </div>
-        }
-    }
-}
+
+            <div class="category-form-buttons">
+                <button class="btn btn-primary" type="submit">
+                    @(categoryItem.Id == 0 ? "Добавить категорию" : "Сохранить изменения")
+                </button>
+
+                @if (categoryItem.Id != 0)
+                {
+                    <button class="btn btn-secondary" type="button" @onclick="CancelEdit">
+                        Отмена
+                    </button>
+                }
+            </div>
+        </EditForm>
+    </div>
+
+    <div class="category-sections">
+        <div class="category-section income-section">
+            <h3>Категории доходов</h3>
+
+            @if (categories != null)
+            {
+                var incomeCategories = categories.Where(x => x.Type == "Доход").ToList();
+
+                @if (!incomeCategories.Any())
+                {
+                    <p class="empty-categories">Категорий доходов пока нет.</p>
+                }
+                else
+                {
+                    @foreach (var item in incomeCategories)
+                    {
+                        <div class="category-item">
+                            <span class="category-name">@item.Name</span>
+
+                            <div class="category-actions">
+                                <button class="btn btn-primary" @onclick="() => EditCategory(item)">
+                                    Изменить
+                                </button>
+
+                                <button class="btn btn-danger" @onclick="async () => await DeleteCategory(item.Id)">
+                                    Удалить
+                                </button>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+
+        <div class="category-section expense-section">
+            <h3>Категории расходов</h3>
+
+            @if (categories != null)
+            {
+                var expenseCategories = categories.Where(x => x.Type == "Расход").ToList();
+
+                @if (!expenseCategories.Any())
+                {
+                    <p class="empty-categories">Категорий расходов пока нет.</p>
+                }
+                else
+                {
+                    @foreach (var item in expenseCategories)
+                    {
+                        <div class="category-item">
+                            <span class="category-name">@item.Name</span>
+
+                            <div class="category-actions">
+                                <button class="btn btn-primary" @onclick="() => EditCategory(item)">
+                                    Изменить
+                                </button>
+
+                                <button class="btn btn-danger" @onclick="async () => await DeleteCategory(item.Id)">
+                                    Удалить
+                                </button>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+</div>
 
 @code {
     private List<CategoryItem>? categories;

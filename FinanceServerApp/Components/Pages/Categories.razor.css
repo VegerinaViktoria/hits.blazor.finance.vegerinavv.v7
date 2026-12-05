@@ -1,0 +1,142 @@
+﻿.categories-page {
+    padding-bottom: 20px;
+}
+
+    .categories-page h1 {
+        color: #573b46;
+        margin-bottom: 8px;
+    }
+
+.categories-subtitle {
+    color: #806b75;
+    margin-bottom: 25px;
+}
+
+.category-form-card {
+    background-color: #fffafa;
+    border: 1px solid #e5cbd5;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(120, 70, 85, 0.09);
+    margin-bottom: 30px;
+}
+
+    .category-form-card h3 {
+        color: #573b46;
+        font-size: 20px;
+        margin-bottom: 22px;
+    }
+
+.category-form-group {
+    margin-bottom: 18px;
+}
+
+    .category-form-group label {
+        display: block;
+        color: #594951;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .category-form-group .form-control {
+        border: 1px solid #e5cbd5;
+        border-radius: 10px;
+        padding: 10px 13px;
+        background-color: #fff;
+        color: #594951;
+    }
+
+        .category-form-group .form-control:focus {
+            border-color: #c99caf;
+            box-shadow: 0 0 0 0.15rem rgba(183, 127, 150, 0.15);
+        }
+
+.category-form-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.category-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+}
+
+.category-section {
+    border: 1px solid #e5cbd5;
+    border-radius: 16px;
+    padding: 20px;
+    background-color: #fffafa;
+}
+
+    .category-section h3 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+.income-section h3 {
+    color: #648b70;
+}
+
+.expense-section h3 {
+    color: #c45b65;
+}
+
+.card {
+    background-color: #fff;
+    border: 1px solid #ead2dc;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.card-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+}
+
+.category-name {
+    color: #594951;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.category-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+    .category-actions .btn {
+        margin: 0;
+    }
+
+.category-section .btn-primary,
+.category-form-card .btn-primary {
+    background-color: #b77f96;
+    border-color: #b77f96;
+    border-radius: 9px;
+}
+
+.category-section .btn-danger {
+    background-color: #c45b65;
+    border-color: #c45b65;
+    border-radius: 9px;
+}
+
+.category-form-card .btn-secondary {
+    border-radius: 9px;
+}
+
+.empty-categories {
+    color: #806b75;
+    margin-bottom: 5px;
+}
+
+.validation-message {
+    color: #c45b65;
+    font-size: 13px;
+}

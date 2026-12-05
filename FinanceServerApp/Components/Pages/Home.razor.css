@@ -1,0 +1,111 @@
+﻿.home-page {
+    padding-bottom: 20px;
+}
+
+    .home-page h1 {
+        color: #573b46;
+        margin-bottom: 8px;
+    }
+
+.home-subtitle {
+    color: #806b75;
+    margin-bottom: 25px;
+}
+
+.home-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.card {
+    border: 1px solid #e5cbd5;
+    border-radius: 16px !important;
+    overflow: hidden;
+    background-color: #fffafa;
+    box-shadow: 0 4px 12px rgba(120, 70, 85, 0.09);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-header {
+    background-color: #f3e2e9;
+    color: #573b46;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 17px 20px;
+    border-bottom: 1px solid #ead2dc;
+}
+
+.card-body {
+    padding: 20px;
+    color: #594951;
+    background-color: #fffafa;
+}
+
+    .card-body p {
+        margin-bottom: 12px;
+        font-size: 15px;
+    }
+
+        .card-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-body p.balance-amount,
+        .card-body p.income-total,
+        .card-body p.expense-total {
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .card-body p.balance-amount {
+            color: #b77f96;
+        }
+
+        .card-body p.income-total {
+            color: #648b70;
+        }
+
+        .card-body p.expense-total {
+            color: #c45b65;
+        }
+
+.home-section-title {
+    margin-top: 35px;
+    margin-bottom: 10px;
+    color: #573b46;
+}
+
+.home-transactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.home-transaction-card {
+    text-decoration: none;
+    color: inherit;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+    .home-transaction-card .card-body p.transaction-amount {
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+.home-info-title {
+    font-weight: 600;
+    color: #806b75;
+}
+
+@media (max-width: 576px) {
+    .home-summary,
+    .home-transactions {
+        grid-template-columns: 1fr;
+    }
+}
