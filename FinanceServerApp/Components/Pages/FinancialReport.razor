@@ -119,56 +119,56 @@
     }
 
     private void BuildChart()
-{
-    chartData.Clear();
-
-    foreach (var transaction in filteredTransactions)
     {
-        if (!transaction.Date.HasValue)
-            continue;
+        chartData.Clear();
 
-        DateTime date = transaction.Date.Value;
-
-        if (selectedPeriod != "month")
-            date = new DateTime(date.Year, date.Month, 1);
-        else
-            date = date.Date;
-
-        ChartItem? item = null;
-
-        foreach (var chartItem in chartData)
+        foreach (var transaction in filteredTransactions)
         {
-            if (chartItem.Date == date)
-            {
-                item = chartItem;
-                break;
-            }
-        }
+            if (!transaction.Date.HasValue)
+                continue;
 
-        if (item == null)
-        {
-            item = new ChartItem();
-            item.Date = date;
+            DateTime date = transaction.Date.Value;
 
-            if (selectedPeriod == "month")
-                item.Label = date.ToString("dd");
+            if (selectedPeriod != "month")
+                date = new DateTime(date.Year, date.Month, 1);
             else
-                item.Label = date.ToString("MM.yy");
+                date = date.Date;
 
-            int index = 0;
+            ChartItem? item = null;
 
-            while (index < chartData.Count && chartData[index].Date < date)
-                index++;
+            foreach (var chartItem in chartData)
+            {
+                if (chartItem.Date == date)
+                {
+                    item = chartItem;
+                    break;
+                }
+            }
 
-            chartData.Insert(index, item);
+            if (item == null)
+            {
+                item = new ChartItem();
+                item.Date = date;
+
+                if (selectedPeriod == "month")
+                    item.Label = date.ToString("dd");
+                else
+                    item.Label = date.ToString("MM.yy");
+
+                int index = 0;
+
+                while (index < chartData.Count && chartData[index].Date < date)
+                    index++;
+
+                chartData.Insert(index, item);
+            }
+
+            if (transaction.Type == "Доход")
+                item.Income += transaction.Amount;
+            else if (transaction.Type == "Расход")
+                item.Expenses += transaction.Amount;
         }
-
-        if (transaction.Type == "Доход")
-            item.Income += transaction.Amount;
-        else if (transaction.Type == "Расход")
-            item.Expenses += transaction.Amount;
     }
-}
 
     private double GetBarHeight(decimal value)
     {
@@ -194,12 +194,12 @@
         return height;
     }
 
-private class ChartItem
-{
-    public DateTime Date { get; set; }
-    public string Label { get; set; } = "";
-    public decimal Income { get; set; }
-    public decimal Expenses { get; set; }
-}
+    private class ChartItem
+    {
+        public DateTime Date { get; set; }
+        public string Label { get; set; } = "";
+        public decimal Income { get; set; }
+        public decimal Expenses { get; set; }
+    }
 }
 
