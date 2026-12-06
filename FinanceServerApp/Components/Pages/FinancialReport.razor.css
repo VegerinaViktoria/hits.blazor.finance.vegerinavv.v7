@@ -1,0 +1,138 @@
+﻿.report-page {
+    padding-bottom: 20px;
+}
+
+    .report-page h1 {
+        color: #573b46;
+        margin-bottom: 25px;
+    }
+
+.report-period {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    max-width: 400px;
+    margin-bottom: 25px;
+}
+
+    .report-period label {
+        color: #573b46;
+        white-space: nowrap;
+    }
+
+    .report-period select {
+        border-color: #e5cbd5;
+    }
+
+.report-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.card {
+    border: 1px solid #e5cbd5;
+    border-radius: 12px;
+    background-color: #fffafa;
+    min-width: 200px;
+}
+
+    .card h5 {
+        color: #806b75;
+        font-size: 16px;
+    }
+
+    .card p {
+        font-size: 23px;
+        font-weight: 600;
+        margin-bottom: 0;
+    }
+
+.report-income {
+    color: #648b70;
+}
+
+.report-expenses {
+    color: #c45b65;
+}
+
+.report-balance {
+    color: #b77f96;
+}
+
+.report-count {
+    color: #573b46;
+}
+
+.report-chart {
+    margin-top: 35px;
+    padding: 22px;
+    border: 1px solid #e5cbd5;
+    border-radius: 12px;
+    background-color: #fffafa;
+}
+
+    .report-chart h2 {
+        color: #573b46;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+.chart-legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.legend-income {
+    color: #648b70;
+}
+
+.legend-expenses {
+    color: #c45b65;
+}
+
+.chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 220px;
+    overflow-x: auto;
+}
+
+.chart-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 35px;
+    height: 100%;
+    color: #806b75;
+    font-size: 12px;
+}
+
+.chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 190px;
+    width: 100%;
+}
+
+.chart-bar {
+    display: block;
+    flex: 0 0 13px;
+    min-height: 2px;
+    border-radius: 5px 5px 0 0;
+}
+
+.chart-income {
+    background-color: #648b70;
+}
+
+.chart-expenses {
+    background-color: #c45b65;
+}

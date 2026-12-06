@@ -1,0 +1,205 @@
+﻿@page "/report"
+@rendermode InteractiveServer
+
+@using FinanceServerApp.Data
+@using FinanceServerApp.Data.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@inject ITransactionService TransactionService
+
+@attribute [Authorize]
+
+<PageTitle>Финансовый отчёт</PageTitle>
+
+<div class="report-page">
+    <h1>Финансовый отчёт</h1>
+
+    <div class="report-period">
+        <label>Период отчёта:</label>
+        <select class="form-select" @bind="selectedPeriod" @bind:after="BuildChart">
+            <option value="month">Текущий месяц</option>
+            <option value="year">Текущий год</option>
+            <option value="all">Всё время</option>
+        </select>
+    </div>
+
+    <div class="report-cards">
+        <div class="card">
+            <div class="card-body">
+                <h5>Доходы</h5>
+                <p class="report-income">@totalIncome.ToString("N2") ₽</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5>Расходы</h5>
+                <p class="report-expenses">@totalExpenses.ToString("N2") ₽</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5>Итог</h5>
+                <p class="report-balance">@balance.ToString("N2") ₽</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5>Количество операций</h5>
+                <p class="report-count">@filteredTransactions.Count</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-chart">
+        <h2>Динамика доходов и расходов</h2>
+
+        <div class="chart-legend">
+            <span class="legend-income">Доходы</span>
+            <span class="legend-expenses">Расходы</span>
+        </div>
+
+        @if (chartData.Count == 0)
+        {
+            <p>Нет данных для построения диаграммы.</p>
+        }
+        else
+        {
+            <div class="chart">
+                @foreach (var item in chartData)
+                {
+                    <div class="chart-column">
+                        <div class="chart-bars">
+                            <div class="chart-bar chart-income"
+                                 style="height: @(GetBarHeight(item.Income))%">
+                            </div>
+
+                            <div class="chart-bar chart-expenses"
+                                 style="height: @(GetBarHeight(item.Expenses))%">
+                            </div>
+                        </div>
+
+                        <span>@item.Label</span>
+
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<TransactionItem> transactions = new();
+    private List<ChartItem> chartData = new();
+
+    private string selectedPeriod = "month";
+
+    private List<TransactionItem> filteredTransactions =>
+        selectedPeriod switch
+        {
+            "month" => transactions.Where(x => x.Date.HasValue && x.Date.Value.Month == DateTime.Today.Month && x.Date.Value.Year == DateTime.Today.Year).ToList(),
+
+            "year" => transactions.Where(x => x.Date.HasValue && x.Date.Value.Year == DateTime.Today.Year).ToList(), _ => transactions
+        };
+
+    private decimal totalIncome =>
+        filteredTransactions.Where(x => x.Type == "Доход").Sum(x => x.Amount);
+
+    private decimal totalExpenses =>
+        filteredTransactions.Where(x => x.Type == "Расход").Sum(x => x.Amount);
+
+    private decimal balance => totalIncome - totalExpenses;
+
+    protected override async Task OnInitializedAsync()
+    {
+        transactions = (await TransactionService.GetAllAsync()).ToList();
+        BuildChart();
+    }
+
+    private void BuildChart()
+{
+    chartData.Clear();
+
+    foreach (var transaction in filteredTransactions)
+    {
+        if (!transaction.Date.HasValue)
+            continue;
+
+        DateTime date = transaction.Date.Value;
+
+        if (selectedPeriod != "month")
+            date = new DateTime(date.Year, date.Month, 1);
+        else
+            date = date.Date;
+
+        ChartItem? item = null;
+
+        foreach (var chartItem in chartData)
+        {
+            if (chartItem.Date == date)
+            {
+                item = chartItem;
+                break;
+            }
+        }
+
+        if (item == null)
+        {
+            item = new ChartItem();
+            item.Date = date;
+
+            if (selectedPeriod == "month")
+                item.Label = date.ToString("dd");
+            else
+                item.Label = date.ToString("MM.yy");
+
+            int index = 0;
+
+            while (index < chartData.Count && chartData[index].Date < date)
+                index++;
+
+            chartData.Insert(index, item);
+        }
+
+        if (transaction.Type == "Доход")
+            item.Income += transaction.Amount;
+        else if (transaction.Type == "Расход")
+            item.Expenses += transaction.Amount;
+    }
+}
+
+    private double GetBarHeight(decimal value)
+    {
+        decimal maxValue = 0;
+
+        foreach (var item in chartData)
+        {
+            if (item.Income > maxValue)
+                maxValue = item.Income;
+
+            if (item.Expenses > maxValue)
+                maxValue = item.Expenses;
+        }
+
+        if (maxValue == 0 || value == 0)
+            return 0;
+
+        double height = (double)(value / maxValue) * 100;
+
+        if (height < 5)
+            height = 5;
+
+        return height;
+    }
+
+private class ChartItem
+{
+    public DateTime Date { get; set; }
+    public string Label { get; set; } = "";
+    public decimal Income { get; set; }
+    public decimal Expenses { get; set; }
+}
+}
+

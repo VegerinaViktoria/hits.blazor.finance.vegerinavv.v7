@@ -1,4 +1,8 @@
-﻿.card-group {
+﻿h1 {
+    color: #573b46;
+}
+
+.card-group {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 22px;

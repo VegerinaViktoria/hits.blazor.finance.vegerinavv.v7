@@ -12,6 +12,8 @@
 
 @attribute [Authorize]
 
+<PageTitle>Добавить операцию</PageTitle>
+
 @if (transactionItem != null)
 {
     <EditForm Model="transactionItem" FormName="TransactionForm" OnValidSubmit="ValidSubmit">

@@ -1,4 +1,6 @@
 ﻿@page "/expenses"
+@rendermode InteractiveServer
+
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
 @using Microsoft.AspNetCore.Authorization
@@ -41,6 +43,7 @@
 
                 <div class="card-footer">
                     <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>
+                    <button class="btn btn-primary" @onclick="async () => await DeleteTransaction(transaction.Id)">Удалить</button>
                 </div>
             </div>
         }
@@ -63,5 +66,14 @@
 
         transactions = allTransactions.Where(x => x.Type == "Расход").ToList();
         categories = (await CategoryService.GetAllAsync()).ToList();
+    }
+
+    async Task DeleteTransaction(int id)
+    {
+        await TransactionService.DeleteAsync(id);
+
+        var allTransactions = await TransactionService.GetAllAsync();
+
+        transactions = allTransactions.Where(x => x.Type == "Расход").ToList();
     }
 }

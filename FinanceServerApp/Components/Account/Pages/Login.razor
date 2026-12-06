@@ -12,15 +12,15 @@
 
 <PageTitle>Вход</PageTitle>
 
-<h1>Органайзер финансов</h1>
+<h1 class="text-center">Органайзер финансов</h1>
 
-<div class="row">
+<div class="row justify-content-center">
     <div class="col-lg-6">
         <section>
             <StatusMessage Message="@errorMessage" />
             <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
                 <DataAnnotationsValidator />
-                <h2>Вход в личный кабинет</h2>
+                <h2 class="text-center">Вход в личный кабинет</h2>
                 <hr />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
@@ -54,13 +54,6 @@
                     </p>
                 </div>
             </EditForm>
-        </section>
-    </div>
-    <div class="col-lg-4 col-lg-offset-2">
-        <section>
-            <h3>Войти с помощью другого сервиса</h3>
-            <hr />
-            <ExternalLoginPicker />
         </section>
     </div>
 </div>

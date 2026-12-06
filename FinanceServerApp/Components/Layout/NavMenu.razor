@@ -17,15 +17,16 @@
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Главная
             </NavLink>
         </div>
+
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="income">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Доходы
+                <span class="bi bi-coin-plus-nav-menu" aria-hidden="true"></span> Доходы
             </NavLink>
         </div>
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="expenses" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Расходы
+                <span class="bi bi-coin-minus-nav-menu" aria-hidden="true"></span> Расходы
             </NavLink>
         </div>
 
@@ -37,13 +38,13 @@
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="categories">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Мои категории
+                <span class="bi bi-tags-nav-menu" aria-hidden="true"></span> Мои категории
             </NavLink>
         </div>
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
+            <NavLink class="nav-link" href="report">
+                <span class="bi bi-bar-chart-nav-menu" aria-hidden="true"></span> Финансовый отчёт
             </NavLink>
         </div>
 
@@ -54,6 +55,7 @@
                         <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
                     </NavLink>
                 </div>
+
                 <div class="nav-item px-3">
                     <form action="Account/Logout" method="post">
                         <AntiforgeryToken />
@@ -70,6 +72,7 @@
                         <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
                     </NavLink>
                 </div>
+
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Login">
                         <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
