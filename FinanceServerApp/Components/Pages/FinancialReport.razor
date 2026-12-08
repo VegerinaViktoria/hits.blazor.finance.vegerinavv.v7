@@ -4,8 +4,10 @@
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
 @using Microsoft.AspNetCore.Authorization
+@using System.Globalization
 
 @inject ITransactionService TransactionService
+@inject ICategoryService CategoryService
 
 @attribute [Authorize]
 
@@ -53,49 +55,100 @@
         </div>
     </div>
 
-    <div class="report-chart">
-        <h2>Динамика доходов и расходов</h2>
+    <div class="report-charts-layout">
 
-        <div class="chart-legend">
-            <span class="legend-income">Доходы</span>
-            <span class="legend-expenses">Расходы</span>
+        <div class="report-chart category-report-chart">
+            <h2>Расходы по категориям</h2>
+
+            @if (categoryChartData.Count == 0)
+            {
+                <p>Нет данных для построения диаграммы.</p>
+            }
+            else
+            {
+                <div class="category-chart-layout">
+                    <div class="category-pie"
+                         style="background: @categoryChartStyle">
+                    </div>
+
+                    <div class="category-legend">
+                        @foreach (var item in categoryChartData)
+                        {
+                            <div class="category-legend-item">
+                                <span class="category-color"
+                                      style="background-color: @item.Color">
+                                </span>
+
+                                <div class="category-legend-info">
+                                    <span class="category-name">@item.Name</span>
+                                    <span class="category-details">
+                                        @item.Amount.ToString("N2") ₽ · @item.Percent.ToString("F1")%
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
         </div>
 
-        @if (chartData.Count == 0)
-        {
-            <p>Нет данных для построения диаграммы.</p>
-        }
-        else
-        {
-            <div class="chart">
-                @foreach (var item in chartData)
-                {
-                    <div class="chart-column">
-                        <div class="chart-bars">
-                            <div class="chart-bar chart-income"
-                                 style="height: @(GetBarHeight(item.Income))%">
-                            </div>
+        <div class="report-chart">
+            <h2>Динамика доходов и расходов</h2>
 
-                            <div class="chart-bar chart-expenses"
-                                 style="height: @(GetBarHeight(item.Expenses))%">
-                            </div>
-                        </div>
-
-                        <span>@item.Label</span>
-
-                    </div>
-                }
+            <div class="chart-legend">
+                <span class="legend-income">Доходы</span>
+                <span class="legend-expenses">Расходы</span>
             </div>
-        }
+
+            @if (chartData.Count == 0)
+            {
+                <p>Нет данных для построения диаграммы.</p>
+            }
+            else
+            {
+                <div class="chart">
+                    @foreach (var item in chartData)
+                    {
+                        <div class="chart-column">
+                            <div class="chart-bars">
+                                <div class="chart-bar chart-income"
+                                     style="height: @(GetBarHeight(item.Income))%">
+                                </div>
+
+                                <div class="chart-bar chart-expenses"
+                                     style="height: @(GetBarHeight(item.Expenses))%">
+                                </div>
+                            </div>
+
+                            <span>@item.Label</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
     </div>
 </div>
-
 @code {
     private List<TransactionItem> transactions = new();
+    private List<CategoryItem> categories = new();
     private List<ChartItem> chartData = new();
+    private List<CategoryExpenseItem> categoryChartData = new();
 
     private string selectedPeriod = "month";
+    private string categoryChartStyle = "";
 
+    private readonly string[] categoryColors =
+    {
+        "#b77f96",
+        "#648b70",
+        "#c45b65",
+        "#d9a7b8",
+        "#9b8290",
+        "#c69b75",
+        "#8eaa9a",
+        "#a78caf"
+    };
     private List<TransactionItem> filteredTransactions =>
         selectedPeriod switch
         {
@@ -115,6 +168,8 @@
     protected override async Task OnInitializedAsync()
     {
         transactions = (await TransactionService.GetAllAsync()).ToList();
+        categories = (await CategoryService.GetAllAsync()).ToList();
+
         BuildChart();
     }
 
@@ -168,6 +223,7 @@
             else if (transaction.Type == "Расход")
                 item.Expenses += transaction.Amount;
         }
+        BuildCategoryChart();
     }
 
     private double GetBarHeight(decimal value)
@@ -186,7 +242,7 @@
         if (maxValue == 0 || value == 0)
             return 0;
 
-        double height = (double)(value / maxValue) * 100;
+        double height = Math.Sqrt((double)(value / maxValue)) * 100;
 
         if (height < 5)
             height = 5;
@@ -200,6 +256,85 @@
         public string Label { get; set; } = "";
         public decimal Income { get; set; }
         public decimal Expenses { get; set; }
+    }
+
+    private void BuildCategoryChart()
+    {
+        categoryChartData.Clear();
+        categoryChartStyle = "";
+
+        var expenses = filteredTransactions
+            .Where(x => x.Type == "Расход")
+            .GroupBy(x => x.CategoryId)
+            .Select(group => new
+            {
+                CategoryId = group.Key,
+                Amount = group.Sum(x => x.Amount)
+            })
+            .OrderByDescending(x => x.Amount)
+            .ToList();
+
+        decimal totalAmount = expenses.Sum(x => x.Amount);
+
+        if (totalAmount == 0)
+            return;
+
+        decimal currentPercent = 0;
+        int colorIndex = 0;
+
+        foreach (var expense in expenses)
+        {
+            var category = categories.FirstOrDefault(x => x.Id == expense.CategoryId && x.Type == "Расход");
+
+            decimal percent = expense.Amount / totalAmount * 100;
+
+            decimal endPercent = currentPercent + percent;
+
+            if (colorIndex == expenses.Count - 1)
+                endPercent = 100;
+
+            var item = new CategoryExpenseItem
+            {
+                Name = category?.Name ?? "Без категории",
+                Amount = expense.Amount,
+                Percent = percent,
+                Color = categoryColors[colorIndex % categoryColors.Length],
+                StartPercent = currentPercent,
+                EndPercent = endPercent
+            };
+
+            categoryChartData.Add(item);
+
+            currentPercent = endPercent;
+            colorIndex++;
+        }
+
+        var segments = new List<string>();
+
+        foreach (var item in categoryChartData)
+        {
+            string start = item.StartPercent.ToString(
+                "F2", CultureInfo.InvariantCulture);
+
+            string end = item.EndPercent.ToString(
+                "F2", CultureInfo.InvariantCulture);
+
+            segments.Add(
+                $"{item.Color} {start}% {end}%");
+        }
+
+        categoryChartStyle =
+            $"conic-gradient({string.Join(", ", segments)})";
+    }
+
+    private class CategoryExpenseItem
+    {
+        public string Name { get; set; } = "";
+        public decimal Amount { get; set; }
+        public decimal Percent { get; set; }
+        public string Color { get; set; } = "";
+        public decimal StartPercent { get; set; }
+        public decimal EndPercent { get; set; }
     }
 }
 

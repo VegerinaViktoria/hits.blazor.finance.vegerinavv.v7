@@ -21,7 +21,7 @@
                 </div>
 
                 <div class="card-body income-card-body">
-                    <p class="income-amount">@transaction.Amount</p>
+                    <p class="income-amount">@transaction.Amount.ToString("N2") ₽</p>
                     <p>
                         <span class="income-info-title">Дата:</span>
                         @transaction.Date?.ToString("dd.MM.yyyy")
@@ -62,7 +62,7 @@
     {
         var allTransactions = await TransactionService.GetAllAsync();
 
-        transactions = allTransactions.Where(x => x.Type == "Доход").ToList();
+        transactions = allTransactions.Where(x => x.Type == "Доход").OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ToList();
         categories = (await CategoryService.GetAllAsync()).ToList();
     }
 
@@ -72,6 +72,6 @@
 
         var allTransactions = await TransactionService.GetAllAsync();
 
-        transactions = allTransactions.Where(x => x.Type == "Доход").ToList();
+        transactions = allTransactions.Where(x => x.Type == "Доход").OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ToList();
     }
 }

@@ -19,7 +19,7 @@
                 Общий баланс
             </div>
             <div class="card-body">
-                <p class="balance-amount">@balance.ToString("N2")</p>
+                <p class="balance-amount">@balance.ToString("N2") ₽</p>
             </div>
         </div>
 
@@ -28,7 +28,7 @@
                 Общие доходы
             </div>
             <div class="card-body">
-                <p class="income-total">@totalIncome.ToString("N2")</p>
+                <p class="income-total">@totalIncome.ToString("N2") ₽</p>
             </div>
         </div>
 
@@ -37,7 +37,7 @@
                 Общие расходы
             </div>
             <div class="card-body">
-                <p class="expense-total">@totalExpenses.ToString("N2")</p>
+                <p class="expense-total">@totalExpenses.ToString("N2") ₽</p>
             </div>
         </div>
     </div>
@@ -56,7 +56,7 @@
 
                 <div class="card-body">
                     <p class="transaction-amount @(transaction.Type == "Доход" ? "income-total" : "expense-total")">
-                        @(transaction.Type == "Доход" ? "+" : "−")@transaction.Amount.ToString("N2")
+                        @(transaction.Type == "Доход" ? "+" : "−")@transaction.Amount.ToString("N2") ₽
                     </p>
 
                     <p>
@@ -104,6 +104,6 @@
 
         balance = totalIncome - totalExpenses;
 
-        lastTransactions = transactions.OrderByDescending(x => x.Id).Take(5).ToList();
+        lastTransactions = transactions.OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ThenByDescending(x => x.Id).Take(5).ToList();
     }
 }
