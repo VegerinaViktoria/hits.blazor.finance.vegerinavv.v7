@@ -94,48 +94,63 @@
     color: #c45b65;
 }
 
-.chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 12px;
-    height: 220px;
+.line-chart-scroll {
+    width: 100%;
     overflow-x: auto;
+    padding-bottom: 10px;
 }
 
-.chart-column {
+.line-chart-content {
+    min-width: 320px;
+}
+
+.line-chart-svg {
+    display: block;
+    overflow: visible;
+}
+
+.chart-grid-line {
+    stroke: #e5cbd5;
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+}
+
+.income-line,
+.expenses-line {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.income-line {
+    stroke: #648b70;
+}
+
+.expenses-line {
+    stroke: #c45b65;
+}
+
+.income-point {
+    fill: #648b70;
+}
+
+.expenses-point {
+    fill: #c45b65;
+}
+
+.line-chart-labels {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    min-width: 35px;
-    height: 100%;
+    justify-content: space-between;
+    gap: 0;
     color: #806b75;
     font-size: 12px;
 }
 
-.chart-bars {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 4px;
-    height: 190px;
-    width: 100%;
-}
-
-.chart-bar {
-    display: block;
-    flex: 0 0 13px;
-    min-height: 2px;
-    border-radius: 5px 5px 0 0;
-}
-
-.chart-income {
-    background-color: #648b70;
-}
-
-.chart-expenses {
-    background-color: #c45b65;
-}
+    .line-chart-labels span {
+        flex: 1;
+        text-align: center;
+    }
 
 .report-charts-layout {
     display: grid;

@@ -83,19 +83,25 @@
     color: #c45b65;
 }
 
-.card {
-    background-color: #fff;
-    border: 1px solid #ead2dc;
-    border-radius: 12px;
-    margin-bottom: 12px;
-}
-
-.card-body {
+.category-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 14px;
+    padding: 15px 16px;
+    margin-bottom: 12px;
+    background-color: #fff;
+    border: 1px solid #ead2dc;
+    border-radius: 12px;
+    transition: background-color 0.2s ease;
+}
+
+.income-section .category-item {
+    border-left: 4px solid #8eaa9a;
+}
+
+.expense-section .category-item {
+    border-left: 4px solid #d9a7b8;
 }
 
 .category-name {
@@ -106,12 +112,14 @@
 
 .category-actions {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
 }
 
     .category-actions .btn {
         margin: 0;
+        padding: 6px 12px;
+        font-size: 13px;
     }
 
 .category-section .btn-primary,
@@ -134,9 +142,4 @@
 .empty-categories {
     color: #806b75;
     margin-bottom: 5px;
-}
-
-.validation-message {
-    color: #c45b65;
-    font-size: 13px;
 }

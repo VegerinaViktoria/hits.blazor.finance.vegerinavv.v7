@@ -29,21 +29,21 @@
         <div class="card">
             <div class="card-body">
                 <h5>Доходы</h5>
-                <p class="report-income">@totalIncome.ToString("N2") ₽</p>
+                <p class="report-income">@totalIncome.ToString("N2") р</p>
             </div>
         </div>
 
         <div class="card">
             <div class="card-body">
                 <h5>Расходы</h5>
-                <p class="report-expenses">@totalExpenses.ToString("N2") ₽</p>
+                <p class="report-expenses">@totalExpenses.ToString("N2") р</p>
             </div>
         </div>
 
         <div class="card">
             <div class="card-body">
-                <h5>Итог</h5>
-                <p class="report-balance">@balance.ToString("N2") ₽</p>
+                <h5>Остаток</h5>
+                <p class="report-balance">@balance.ToString("N2") р</p>
             </div>
         </div>
 
@@ -82,7 +82,7 @@
                                 <div class="category-legend-info">
                                     <span class="category-name">@item.Name</span>
                                     <span class="category-details">
-                                        @item.Amount.ToString("N2") ₽ · @item.Percent.ToString("F1")%
+                                        @item.Amount.ToString("N2") р · @item.Percent.ToString("F1")%
                                     </span>
                                 </div>
                             </div>
@@ -106,27 +106,65 @@
             }
             else
             {
-                <div class="chart">
-                    @foreach (var item in chartData)
-                    {
-                        <div class="chart-column">
-                            <div class="chart-bars">
-                                <div class="chart-bar chart-income"
-                                     style="height: @(GetBarHeight(item.Income))%">
-                                </div>
+                <div class="line-chart-scroll">
+                    <div class="line-chart-content"
+                         style="width: @(GetLineChartWidth())px">
 
-                                <div class="chart-bar chart-expenses"
-                                     style="height: @(GetBarHeight(item.Expenses))%">
-                                </div>
-                            </div>
+                        <svg class="line-chart-svg"
+                             viewBox="0 0 @GetLineChartWidth() 180"
+                             width="@GetLineChartWidth()"
+                             height="180">
 
-                            <span>@item.Label</span>
+                            <line x1="0" y1="15"
+                                  x2="@GetLineChartWidth()" y2="15"
+                                  class="chart-grid-line" />
+
+                            <line x1="0" y1="60"
+                                  x2="@GetLineChartWidth()" y2="60"
+                                  class="chart-grid-line" />
+
+                            <line x1="0" y1="105"
+                                  x2="@GetLineChartWidth()" y2="105"
+                                  class="chart-grid-line" />
+
+                            <line x1="0" y1="150"
+                                  x2="@GetLineChartWidth()" y2="150"
+                                  class="chart-grid-line" />
+
+                            <polyline points="@GetLinePoints(true)"
+                                      class="income-line" />
+
+                            <polyline points="@GetLinePoints(false)"
+                                      class="expenses-line" />
+
+                            @foreach (var item in chartData.Select((value, index) => new { value, index }))
+                            {
+                                <circle cx="@GetSvgNumber(GetLineX(item.index))"
+                                        cy="@GetSvgNumber(GetLineY(item.value.Income))"
+                                        r="4"
+                                        class="income-point">
+                                    <title>Доходы: @item.value.Income.ToString("N2") р</title>
+                                </circle>
+
+                                <circle cx="@GetSvgNumber(GetLineX(item.index))"
+                                        cy="@GetSvgNumber(GetLineY(item.value.Expenses))"
+                                        r="4"
+                                        class="expenses-point">
+                                    <title>Расходы: @item.value.Expenses.ToString("N2") р</title>
+                                </circle>
+                            }
+                        </svg>
+
+                        <div class="line-chart-labels">
+                            @foreach (var item in chartData)
+                            {
+                                <span>@item.Label</span>
+                            }
                         </div>
-                    }
+                    </div>
                 </div>
             }
         </div>
-
     </div>
 </div>
 @code {
@@ -226,7 +264,20 @@
         BuildCategoryChart();
     }
 
-    private double GetBarHeight(decimal value)
+    private double GetLineChartWidth()
+    {
+        return Math.Max(320, chartData.Count * 55);
+    }
+
+    private double GetLineX(int index)
+    {
+        if (chartData.Count <= 1)
+            return GetLineChartWidth() / 2;
+
+        return 20 + index * (GetLineChartWidth() - 40) / (chartData.Count - 1);
+    }
+
+    private double GetLineY(decimal value)
     {
         decimal maxValue = 0;
 
@@ -239,15 +290,32 @@
                 maxValue = item.Expenses;
         }
 
-        if (maxValue == 0 || value == 0)
-            return 0;
+        if (maxValue == 0)
+            return 150;
 
-        double height = Math.Sqrt((double)(value / maxValue)) * 100;
+        return 150 - (double)(value / maxValue) * 135;
+    }
 
-        if (height < 5)
-            height = 5;
+    private string GetLinePoints(bool income)
+    {
+        var points = new List<string>();
 
-        return height;
+        for (int i = 0; i < chartData.Count; i++)
+        {
+            decimal value = income
+                ? chartData[i].Income
+                : chartData[i].Expenses;
+
+            points.Add(
+                $"{GetLineX(i).ToString(CultureInfo.InvariantCulture)},{GetLineY(value).ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        return string.Join(" ", points);
+    }
+
+    private string GetSvgNumber(double value)
+    {
+        return value.ToString("F2", CultureInfo.InvariantCulture);
     }
 
     private class ChartItem

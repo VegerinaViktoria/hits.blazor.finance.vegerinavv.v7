@@ -14,9 +14,11 @@
 
 .home-summary {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px;
-    margin-top: 20px;
+    max-width: 1000px;
+    margin: 20px auto 0;
+    justify-content: center;
 }
 
 .card {
