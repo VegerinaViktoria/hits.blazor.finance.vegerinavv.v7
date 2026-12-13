@@ -41,6 +41,13 @@ namespace FinanceServerApp.Data.Services
 
             if (category != null)
             {
+                var isUsed = await context.Transactions.AnyAsync(x => x.CategoryId == id);
+
+                if (isUsed)
+                {
+                    throw new InvalidOperationException("Нельзя удалить категорию, которая используется в операциях.");
+                }
+
                 context.Categories.Remove(category);
                 await context.SaveChangesAsync();
             }

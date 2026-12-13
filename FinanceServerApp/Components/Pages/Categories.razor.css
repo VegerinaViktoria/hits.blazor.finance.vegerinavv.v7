@@ -143,3 +143,12 @@
     color: #806b75;
     margin-bottom: 5px;
 }
+
+.delete-error {
+    padding: 12px 18px;
+    margin-bottom: 20px;
+    color: #806b75;
+    background-color: #fff0f3;
+    border: 1px solid #e5cbd5;
+    border-radius: 10px;
+}

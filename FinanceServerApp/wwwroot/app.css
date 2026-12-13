@@ -84,3 +84,31 @@ h1:focus {
 .amount-input {
     -moz-appearance: textfield;
 }
+
+.nav-pills .nav-link {
+    color: rgb(169, 112, 120);
+    border-radius: 8px;
+}
+
+    .nav-pills .nav-link:hover {
+        background-color: #fff0f3;
+        color: rgb(145, 91, 100);
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #b77f96;
+        color: white !important;
+        border-color: #b77f96;
+    }
+
+h1, h2, h3, h4 {
+    color: #573b46;
+}
+
+p {
+    color: #806b75;
+}
+
+label {
+    color: #573b46;
+}

@@ -14,6 +14,13 @@
     <h1>Мои категории</h1>
     <p class="categories-subtitle">Управляйте категориями своих доходов и расходов</p>
 
+    @if (!string.IsNullOrEmpty(deleteError))
+    {
+        <div class="delete-error">
+            @deleteError
+        </div>
+    }
+
     <div class="category-form-card">
         <h3>@(categoryItem.Id == 0 ? "Добавить категорию" : "Редактировать категорию")</h3>
 
@@ -124,6 +131,7 @@
 @code {
     private List<CategoryItem>? categories;
     private CategoryItem categoryItem = new();
+    private string? deleteError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -154,13 +162,22 @@
 
     async Task DeleteCategory(int id)
     {
-        await category.DeleteAsync(id);
+        deleteError = null;
 
-        if (categoryItem.Id == id)
+        try
         {
-            categoryItem = new();
-        }
+            await category.DeleteAsync(id);
 
-        categories = (await category.GetAllAsync()).ToList();
+            if (categoryItem.Id == id)
+            {
+                categoryItem = new();
+            }
+
+            categories = (await category.GetAllAsync()).ToList();
+        }
+        catch (InvalidOperationException)
+        {
+            deleteError = "Нельзя удалить категорию, которая используется в операциях.";
+        }
     }
 }

@@ -11,6 +11,15 @@
 
 <h1>Мои расходы</h1>
 
+@if (transactionToDelete != null)
+{
+    <div class="delete-confirm">
+        <p>Вы действительно хотите удалить эту операцию?</p>
+        <button class="btn btn-danger" @onclick="DeleteConfirmed">Да, удалить</button>
+        <button class="btn btn-secondary" @onclick="CancelDelete">Отмена</button>
+    </div>
+}
+
 <div class="container">
     <div class="card-group">
         @foreach (var transaction in transactions)
@@ -42,7 +51,7 @@
 
                 <div class="card-footer">
                     <a class="btn btn-primary" href="transaction-form/@transaction.Id">Изменить</a>
-                    <button class="btn btn-primary" @onclick="async () => await DeleteTransaction(transaction.Id)">Удалить</button>
+                    <button class="btn btn-danger" @onclick="() => ConfirmDelete(transaction.Id)">Удалить</button>
                 </div>
             </div>
         }
@@ -58,6 +67,7 @@
 @code {
     private List<TransactionItem> transactions = new();
     private List<CategoryItem> categories = new();
+    private int? transactionToDelete;
 
     protected override async Task OnInitializedAsync()
     {
@@ -67,12 +77,27 @@
         categories = (await CategoryService.GetAllAsync()).ToList();
     }
 
-    async Task DeleteTransaction(int id)
+    async Task DeleteConfirmed()
     {
-        await TransactionService.DeleteAsync(id);
+        if (transactionToDelete.HasValue)
+        {
+            await TransactionService.DeleteAsync(transactionToDelete.Value);
 
-        var allTransactions = await TransactionService.GetAllAsync();
+            var allTransactions = await TransactionService.GetAllAsync();
 
-        transactions = allTransactions.Where(x => x.Type == "Расход").OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ToList();
+            transactions = allTransactions.Where(x => x.Type == "Расход").OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ToList();
+
+            transactionToDelete = null;
+        }
+    }
+
+    void ConfirmDelete(int id)
+    {
+        transactionToDelete = id;
+    }
+
+    void CancelDelete()
+    {
+        transactionToDelete = null;
     }
 }

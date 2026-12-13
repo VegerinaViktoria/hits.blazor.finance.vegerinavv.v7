@@ -74,3 +74,20 @@
         grid-template-columns: 1fr;
     }
 }
+
+.delete-confirm {
+    padding: 18px;
+    margin: 20px 0;
+    background-color: #fff0f3;
+    border: 1px solid #e5cbd5;
+    border-radius: 12px;
+}
+
+    .delete-confirm p {
+        color: #573b46;
+        margin-bottom: 14px;
+    }
+
+    .delete-confirm button {
+        margin-right: 8px;
+    }
