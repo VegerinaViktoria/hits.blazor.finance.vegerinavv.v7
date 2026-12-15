@@ -164,6 +164,7 @@
         </div>
     </div>
 </div>
+
 @code {
     private List<TransactionItem> transactions = new();
     private List<CategoryItem> categories = new();
@@ -187,16 +188,14 @@
     private List<TransactionItem> filteredTransactions =>
         selectedPeriod switch
         {
-            "month" => transactions.Where(x => x.Date.HasValue && x.Date.Value.Month == DateTime.Today.Month && x.Date.Value.Year == DateTime.Today.Year).ToList(),
+            "month" => transactions.Where(x => x.Date!.Value.Month == DateTime.Today.Month && x.Date.Value.Year == DateTime.Today.Year).ToList(),
 
-            "year" => transactions.Where(x => x.Date.HasValue && x.Date.Value.Year == DateTime.Today.Year).ToList(), _ => transactions
+            "year" => transactions.Where(x => x.Date!.Value.Year == DateTime.Today.Year).ToList(), _ => transactions
         };
 
-    private decimal totalIncome =>
-        filteredTransactions.Where(x => x.Type == "Доход").Sum(x => x.Amount);
+    private decimal totalIncome => filteredTransactions.Where(x => x.Type == "Доход").Sum(x => x.Amount);
 
-    private decimal totalExpenses =>
-        filteredTransactions.Where(x => x.Type == "Расход").Sum(x => x.Amount);
+    private decimal totalExpenses => filteredTransactions.Where(x => x.Type == "Расход").Sum(x => x.Amount);
 
     private decimal balance => totalIncome - totalExpenses;
 
@@ -214,10 +213,7 @@
 
         foreach (var transaction in filteredTransactions)
         {
-            if (!transaction.Date.HasValue)
-                continue;
-
-            DateTime date = transaction.Date.Value;
+          DateTime date = transaction.Date!.Value;
 
             if (selectedPeriod != "month")
                 date = new DateTime(date.Year, date.Month, 1);
@@ -299,12 +295,9 @@
 
         for (int i = 0; i < chartData.Count; i++)
         {
-            decimal value = income
-                ? chartData[i].Income
-                : chartData[i].Expenses;
+            decimal value = income ? chartData[i].Income : chartData[i].Expenses;
 
-            points.Add(
-                $"{GetLineX(i).ToString(CultureInfo.InvariantCulture)},{GetLineY(value).ToString(CultureInfo.InvariantCulture)}");
+            points.Add($"{GetLineX(i).ToString(CultureInfo.InvariantCulture)},{GetLineY(value).ToString(CultureInfo.InvariantCulture)}");
         }
 
         return string.Join(" ", points);
@@ -328,16 +321,7 @@
         categoryChartData.Clear();
         categoryChartStyle = "";
 
-        var expenses = filteredTransactions
-            .Where(x => x.Type == "Расход")
-            .GroupBy(x => x.CategoryId)
-            .Select(group => new
-            {
-                CategoryId = group.Key,
-                Amount = group.Sum(x => x.Amount)
-            })
-            .OrderByDescending(x => x.Amount)
-            .ToList();
+        var expenses = filteredTransactions.Where(x => x.Type == "Расход").GroupBy(x => x.CategoryId).Select(group => new { CategoryId = group.Key, Amount = group.Sum(x => x.Amount) }).OrderByDescending(x => x.Amount).ToList();
 
         decimal totalAmount = expenses.Sum(x => x.Amount);
 
@@ -378,18 +362,14 @@
 
         foreach (var item in categoryChartData)
         {
-            string start = item.StartPercent.ToString(
-                "F2", CultureInfo.InvariantCulture);
+            string start = item.StartPercent.ToString("F2", CultureInfo.InvariantCulture);
 
-            string end = item.EndPercent.ToString(
-                "F2", CultureInfo.InvariantCulture);
+            string end = item.EndPercent.ToString("F2", CultureInfo.InvariantCulture);
 
-            segments.Add(
-                $"{item.Color} {start}% {end}%");
+            segments.Add($"{item.Color} {start}% {end}%");
         }
 
-        categoryChartStyle =
-            $"conic-gradient({string.Join(", ", segments)})";
+        categoryChartStyle = $"conic-gradient({string.Join(", ", segments)})";
     }
 
     private class CategoryExpenseItem

@@ -18,6 +18,7 @@ namespace FinanceServerApp.Data
 
         public int CategoryId { get; set; }
 
+        [Required(ErrorMessage = "Укажите дату операции")]
         public DateTime? Date { get; set; }
 
         public string? Description { get; set; }

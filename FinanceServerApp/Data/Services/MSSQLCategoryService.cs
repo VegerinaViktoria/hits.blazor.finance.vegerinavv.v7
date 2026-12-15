@@ -18,7 +18,10 @@ namespace FinanceServerApp.Data.Services
             }
             else
             {
-                context.Categories.Update(category);
+                var existingCategory = await context.Categories.FirstAsync(x => x.Id == category.Id);
+
+                existingCategory.Name = category.Name;
+                existingCategory.Type = category.Type;
             }
 
             await context.SaveChangesAsync();

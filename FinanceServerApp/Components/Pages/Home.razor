@@ -71,7 +71,7 @@
 
                     <p>
                         <span class="home-info-title">Категория:</span>
-                        @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
+                        @categories.First(x => x.Id == transaction.CategoryId).Name
                     </p>
                 </div>
             </a>
@@ -104,6 +104,6 @@
 
         balance = totalIncome - totalExpenses;
 
-        lastTransactions = transactions.OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ThenByDescending(x => x.Id).Take(5).ToList();
+        lastTransactions = transactions.OrderByDescending(x => x.Date).ThenByDescending(x => x.Id).Take(5).ToList();
     }
 }

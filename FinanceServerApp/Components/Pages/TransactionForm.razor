@@ -61,6 +61,7 @@
         <div class="form-group d-flex justify-content-between m-2">
             <label class="col-form-label col-3">Дата операции</label>
             <InputDate @bind-Value="transactionItem.Date" class="form-control" />
+            <ValidationMessage For="() => transactionItem.Date" />
         </div>
 
         <div class="form-group d-flex justify-content-between m-2">

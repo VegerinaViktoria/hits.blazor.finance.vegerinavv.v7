@@ -37,7 +37,7 @@
                     </p>
                     <p>
                         <span>Категория:</span>
-                        @categories.FirstOrDefault(x => x.Id == transaction.CategoryId)?.Name
+                        @categories.First(x => x.Id == transaction.CategoryId).Name
                     </p>
 
                     @if (!string.IsNullOrWhiteSpace(transaction.Description))
@@ -73,7 +73,7 @@
     {
         var allTransactions = await TransactionService.GetAllAsync();
 
-        transactions = allTransactions.Where(x => x.Type == "Расход").OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ToList();
+        transactions = allTransactions.Where(x => x.Type == "Расход").OrderByDescending(x => x.Date).ToList();
         categories = (await CategoryService.GetAllAsync()).ToList();
     }
 
@@ -85,7 +85,7 @@
 
             var allTransactions = await TransactionService.GetAllAsync();
 
-            transactions = allTransactions.Where(x => x.Type == "Расход").OrderByDescending(x => x.Date.HasValue).ThenByDescending(x => x.Date).ToList();
+            transactions = allTransactions.Where(x => x.Type == "Расход").OrderByDescending(x => x.Date).ToList();
 
             transactionToDelete = null;
         }
