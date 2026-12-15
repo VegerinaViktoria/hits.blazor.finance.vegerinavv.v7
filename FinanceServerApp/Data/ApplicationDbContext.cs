@@ -13,9 +13,7 @@ namespace FinanceServerApp.Data
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<TransactionItem>()
-                .Property(x => x.Amount)
-                .HasPrecision(18, 2);
+            builder.Entity<TransactionItem>().Property(x => x.Amount).HasPrecision(18, 2);
         }
     }
 }

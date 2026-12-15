@@ -23,20 +23,16 @@ namespace FinanceServerApp.Data.Services
             await context.SaveChangesAsync();
         }
 
-        public async Task<TransactionItem?> GetTransactionAsync(int id)
+        public async Task<TransactionItem> GetTransactionAsync(int id)
         {
-            return await context.Transactions.FirstOrDefaultAsync(x => x.Id == id);
+            return await context.Transactions.FirstAsync(x => x.Id == id);
         }
 
         public async Task DeleteAsync(int id)
         {
-            var transaction = await context.Transactions.FirstOrDefaultAsync(x => x.Id == id);
-
-            if (transaction != null)
-            {
-                context.Transactions.Remove(transaction);
-                await context.SaveChangesAsync();
-            }
+            var transaction = await context.Transactions.FirstAsync(x => x.Id == id);
+            context.Transactions.Remove(transaction);
+            await context.SaveChangesAsync();
         }
     }
 }

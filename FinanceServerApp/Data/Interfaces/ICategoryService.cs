@@ -6,7 +6,7 @@ namespace FinanceServerApp.Data.Interfaces
     {
         Task<IEnumerable<CategoryItem>> GetAllAsync();
         Task SaveAsync(CategoryItem category);
-        Task<CategoryItem?> GetCategoryAsync(int id);
+        Task<CategoryItem> GetCategoryAsync(int id);
         Task DeleteAsync(int id);
     }
 }
