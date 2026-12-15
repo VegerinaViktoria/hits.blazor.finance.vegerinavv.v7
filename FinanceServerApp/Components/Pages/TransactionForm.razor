@@ -1,15 +1,12 @@
 ﻿@page "/transaction-form"
 @page "/transaction-form/{Id:int}"
 @rendermode InteractiveServer
-
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
 @using Microsoft.AspNetCore.Authorization
-
 @inject ITransactionService transaction
 @inject ICategoryService category
 @inject NavigationManager navigate
-
 @attribute [Authorize]
 
 <PageTitle>Добавить операцию</PageTitle>

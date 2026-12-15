@@ -1,14 +1,11 @@
 ﻿@page "/report"
 @rendermode InteractiveServer
-
 @using FinanceServerApp.Data
 @using FinanceServerApp.Data.Interfaces
 @using Microsoft.AspNetCore.Authorization
 @using System.Globalization
-
 @inject ITransactionService TransactionService
 @inject ICategoryService CategoryService
-
 @attribute [Authorize]
 
 <PageTitle>Финансовый отчёт</PageTitle>

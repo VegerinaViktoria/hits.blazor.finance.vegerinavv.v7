@@ -1,6 +1,4 @@
-﻿using FinanceServerApp.Data;
-
-namespace FinanceServerApp.Data.Interfaces
+﻿namespace FinanceServerApp.Data.Interfaces
 {
     public interface ICategoryService
     {

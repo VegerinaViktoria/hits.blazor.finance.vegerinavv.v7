@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using FinanceServerApp.Data.Interfaces;
+
 namespace FinanceServerApp.Data.Services
 {
     public class MSSQLTransactionService(ApplicationDbContext context) : ITransactionService

@@ -7,7 +7,7 @@ namespace FinanceServerApp.Data.Services
     {
         public async Task<IEnumerable<CategoryItem>> GetAllAsync()
         {
-            return await context.Categories.ToListAsync();
+            return await context.Categories.ToArrayAsync();
         }
 
         public async Task SaveAsync(CategoryItem category)
