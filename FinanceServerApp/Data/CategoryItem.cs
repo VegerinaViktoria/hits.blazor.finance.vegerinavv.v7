@@ -6,10 +6,10 @@ namespace FinanceServerApp.Data
     {
         public int Id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Введите название категории.")]
         public string? Name { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Выберите тип операции.")]
         public string? Type { get; set; }
     }
 }

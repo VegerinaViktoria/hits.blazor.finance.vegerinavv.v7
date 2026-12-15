@@ -14,8 +14,6 @@
     border-radius: 16px !important;
     overflow: hidden;
     background-color: #fffafa;
-    box-shadow: 0 4px 12px rgba(120, 70, 85, 0.09);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card-header {
@@ -61,13 +59,8 @@
         color: white;
         border-radius: 9px;
         padding: 7px 18px;
-        transition: background-color 0.2s ease;
     }
 
-        .card-footer .btn:hover {
-            background-color: #9f657d;
-            border-color: #9f657d;
-        }
 
 @media (max-width: 576px) {
     .card-group {
